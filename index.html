@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Cleaner Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.10.7/tinymce.min.js" referrerpolicy="origin"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #6C5CE7;
+    --secondary: #00B894;
+    --danger: #FF6B6B;
+    --warning: #f39c12;
+    --dark: #2D3436;
+    --card-bg: #FFFFFF;
+    --border-color: #E1E4E8;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f5f7fb 0%, #eef1f8 100%);
+    min-height: 100vh;
+    padding: 16px 12px;
+    color: var(--dark);
+  }
+
+  /* ===== HEADER ===== */
+  .app-header { text-align: center; margin-bottom: 20px; padding: 0 10px; }
+  .app-header h1 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), #a29bfe);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 6px;
+  }
+  .app-header p { color: #7f8c9c; font-size: clamp(0.75rem, 2vw, 0.9rem); }
+
+  .container { max-width: 1500px; margin: auto; }
+
+  /* ===== TABS ===== */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: -1px; position: relative; z-index: 2; }
+  .tab-btn {
+    background: #dfe3f3; color: #6b7590; border: none;
+    padding: 10px 18px; border-radius: 10px 10px 0 0;
+    cursor: pointer; font-weight: 600; font-size: clamp(0.8rem, 2vw, 0.9rem);
+    font-family: 'Poppins', sans-serif; transition: all 0.25s ease;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { background: #cfd4ea; }
+  .tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 -4px 12px rgba(108,92,231,0.12); }
+  .tab-content { display: none; animation: fadeIn 0.3s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ===== MAIN LAYOUT ===== */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 240px;
+    grid-template-rows: auto;
+    gap: 14px;
+    background: var(--card-bg);
+    padding: 16px;
+    border-radius: 0 14px 14px 14px;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Sidebar toggle button - mobile only */
+  .sidebar-toggle {
+    display: none;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .sidebar-toggle.left-toggle { background: linear-gradient(135deg, var(--primary), #8e7ff5); }
+  .sidebar-toggle.right-toggle { background: linear-gradient(135deg, var(--secondary), #55efc4); }
+  .sidebar-toggle.js-toggle { background: linear-gradient(135deg, #e67e22, #f39c12); }
+
+  .sidebar-left { grid-column: 1; grid-row: 1; }
+  .center-area  { grid-column: 2; grid-row: 1; min-width: 0; }
+  .sidebar-right{ grid-column: 3; grid-row: 1; }
+
+  /* ===== PANELS ===== */
+  .side-card {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm); margin-bottom: 12px;
+  }
+  .side-card:last-child { margin-bottom: 0; }
+  .side-card-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #4a69bd, #6C5CE7);
+    color: #fff; font-weight: 600; font-size: 0.82rem;
+  }
+  .side-card-header input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: #fff; }
+  .side-card-body { padding: 8px 10px; background: #fff; }
+
+  .left-panel, .right-panel {
+    flex: 1; min-width: 0; border-radius: 12px;
+    display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.3s ease;
+  }
+  .left-panel:hover, .right-panel:hover { box-shadow: var(--shadow-md); }
+
+  .editor-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .editor-row .left-panel,
+  .editor-row .right-panel { min-width: min(300px, 100%); }
+
+  .panel-label {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: linear-gradient(135deg, var(--primary), #8e7ff5);
+    color: #fff; font-weight: 600; font-size: 0.82rem;
+  }
+  .panel-label.output-label { background: linear-gradient(135deg, var(--secondary), #55efc4); }
+  .panel-label .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.7); flex-shrink: 0; }
+
+  /* ===== HTML CLEAN OPTIONS ===== */
+  .clean-option {
+    display: flex; align-items: center; gap: 8px; padding: 6px 6px;
+    border-radius: 7px; cursor: pointer; transition: background 0.15s ease;
+    font-size: 12.5px; font-weight: 500; color: #3d4a5c;
+  }
+  .clean-option:hover { background: #f0f2ff; }
+  .clean-option input[type="checkbox"] { width: 14px; height: 14px; cursor: pointer; accent-color: var(--primary); flex-shrink: 0; }
+  .clean-option .opt-icon { font-size: 14px; flex-shrink: 0; }
+
+  /* ===== CSS CLEAN OPTIONS ===== */
+  .css-clean-option {
+    display: flex; align-items: center; gap: 8px; padding: 8px 8px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+    font-size: 12.5px; font-weight: 500; color: #3d4a5c;
+    border-bottom: 1px solid #f0f2ff;
+  }
+  .css-clean-option:last-child { border-bottom: none; }
+  .css-clean-option:hover { background: #f0f2ff; }
+  .css-clean-option input[type="checkbox"] { width: 0; height: 0; opacity: 0; position: absolute; }
+  .css-toggle-icon {
+    width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; transition: all 0.2s ease;
+    background: linear-gradient(135deg, #dfe3f3, #c8cde8); color: #6b7590;
+  }
+  .css-clean-option input:checked + .css-toggle-icon {
+    background: linear-gradient(135deg, var(--primary), #8e7ff5);
+    color: #fff; box-shadow: 0 3px 8px rgba(108,92,231,0.35);
+  }
+  .css-opt-text { flex: 1; line-height: 1.3; min-width: 0; }
+  .css-opt-text small { display: block; font-size: 10.5px; color: #99a0b5; font-weight: 400; margin-top: 1px; }
+
+  /* ===== JS CLEAN OPTIONS ===== */
+  .js-clean-option {
+    display: flex; align-items: center; gap: 8px; padding: 7px 8px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+    font-size: 12.5px; font-weight: 500; color: #3d4a5c;
+    border-bottom: 1px solid #fff8e1; user-select: none;
+  }
+  .js-clean-option:last-child { border-bottom: none; }
+  .js-clean-option:hover { background: #fff8e1; }
+  .js-clean-option input[type="checkbox"] { width: 0; height: 0; opacity: 0; position: absolute; }
+  .js-toggle-box {
+    width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; transition: all 0.2s ease;
+    border: 2px solid #c8cde8; background: #fff; color: transparent;
+  }
+  .js-clean-option input:checked ~ .js-toggle-box {
+    background: linear-gradient(135deg, #f39c12, #f1c40f);
+    border-color: #f39c12; color: #fff;
+    box-shadow: 0 3px 8px rgba(243,156,18,0.4);
+  }
+  .js-opt-text { flex: 1; line-height: 1.3; font-size: 12px; min-width: 0; }
+  .js-opt-text small { display: block; font-size: 10px; color: #99a0b5; font-weight: 400; margin-top: 1px; }
+
+  /* JS Dropdowns */
+  .js-select-group { display: flex; flex-direction: column; gap: 6px; padding: 10px 8px; border-top: 2px solid #fff8e1; }
+  .js-select-item select {
+    width: 100%; padding: 7px 28px 7px 10px;
+    border: 1.5px solid var(--border-color); border-radius: 8px;
+    font-size: 11.5px; outline: none; font-family: 'Poppins', sans-serif;
+    cursor: pointer; background: #fff; color: #3d4a5c;
+    transition: border-color 0.2s ease; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236C5CE7' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center;
+  }
+  .js-select-item select:focus { border-color: #f39c12; }
+
+  /* Select All Row */
+  .select-all-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 8px 10px; border-bottom: 2px solid #f0f2ff; margin-bottom: 2px;
+  }
+  .select-all-row span { font-size: 11.5px; font-weight: 600; color: #6b7590; }
+  .select-all-btn {
+    border: none; border-radius: 7px; padding: 4px 10px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+    font-family: 'Poppins', sans-serif; transition: all 0.2s ease; color: #fff;
+  }
+  .select-all-btn:hover { transform: translateY(-1px); }
+
+  /* ===== EDITOR AREAS ===== */
+  textarea.output-area {
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 13px; line-height: 1.7; resize: none; border: none;
+    width: 100%; min-height: 380px; max-height: 380px;
+    padding: 14px; outline: none; overflow-y: auto;
+    background: #fbfcff; color: #2c3e50; transition: font-size 0.2s ease;
+  }
+  textarea.output-area::placeholder { color: #b0b8c9; font-style: italic; }
+  textarea.editor-area {
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 13px; line-height: 1.7; resize: none;
+    width: 100%; min-height: 380px; padding: 14px;
+    outline: none; border: none; background: #fbfcff; color: #2c3e50;
+  }
+  textarea::-webkit-scrollbar { width: 6px; }
+  textarea::-webkit-scrollbar-thumb { background: #c8cde0; border-radius: 10px; }
+
+  /* ===== STATUS BAR ===== */
+  .status-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #f7f8fc; padding: 6px 14px;
+    border-top: 1px solid var(--border-color); font-size: 11.5px; color: #8a92a6;
+    flex-wrap: wrap; gap: 4px;
+  }
+  .badge { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-purple { background: #eef0fb; color: var(--primary); }
+  .badge-green  { background: #e6fbf5; color: var(--secondary); }
+  .badge-yellow { background: #fff8e1; color: #f39c12; }
+
+  /* ===== STATS BAR ===== */
+  .stats-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px;
+    background: #f7f8fc; border-bottom: 1px solid var(--border-color);
+  }
+  .stat-item {
+    display: flex; align-items: center; gap: 4px;
+    background: #fff; border: 1px solid var(--border-color);
+    border-radius: 7px; padding: 3px 8px; font-size: 11px;
+  }
+  .stat-label { color: #99a0b5; font-weight: 500; }
+  .stat-value { font-weight: 700; }
+  .stat-value.purple { color: var(--primary); }
+  .stat-value.green  { color: var(--secondary); }
+  .stat-value.yellow { color: #f39c12; }
+
+  /* ===== BOTTOM BAR ===== */
+  .bottom-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #f7f8fc; padding: 10px 12px;
+    border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 8px;
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn-group button {
+    border: none; border-radius: 9px; padding: 8px 12px;
+    cursor: pointer; font-weight: 600; font-size: 12px; color: #fff;
+    font-family: 'Poppins', sans-serif; display: flex; align-items: center;
+    gap: 4px; transition: all 0.2s ease; box-shadow: 0 3px 8px rgba(0,0,0,0.1); white-space: nowrap;
+  }
+  .btn-group button:active { transform: scale(0.95); }
+  .btn-group button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
+  .cleanBtn  { background: linear-gradient(135deg, var(--primary), #8e7ff5); }
+  .copyBtn   { background: linear-gradient(135deg, var(--secondary), #55efc4); }
+  .deleteBtn { background: linear-gradient(135deg, var(--danger), #ff8787); }
+  .undoBtn   { background: linear-gradient(135deg, #636e72, #95a5a6); }
+
+  /* ===== FONT CTRL ===== */
+  .font-ctrl {
+    display: flex; align-items: center; gap: 4px;
+    background: #fff; border: 1.5px solid var(--border-color);
+    border-radius: 9px; padding: 3px 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+  }
+  .font-ctrl span { font-size: 11px; font-weight: 700; color: #636e72; }
+  .font-size-display {
+    background: linear-gradient(135deg, var(--primary), #8e7ff5);
+    color: #fff; border-radius: 6px; padding: 2px 8px;
+    font-size: 11px; font-weight: 700; min-width: 36px; text-align: center;
+  }
+  .font-ctrl button {
+    background: linear-gradient(135deg, #6C5CE7, #8e7ff5) !important;
+    border: none !important; border-radius: 6px !important;
+    width: 24px !important; height: 24px !important; padding: 0 !important;
+    cursor: pointer; font-size: 15px !important; font-weight: 800 !important; color: #fff !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    transition: all 0.2s ease !important; box-shadow: 0 2px 6px rgba(108,92,231,0.3) !important;
+    min-width: unset !important; line-height: 1 !important;
+  }
+  .font-ctrl button:hover { transform: scale(1.12) !important; }
+  .btn-sep { width: 1px; height: 28px; background: var(--border-color); border-radius: 2px; flex-shrink: 0; }
+
+  /* ===== COLOR PICKER ===== */
+  .color-picker-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .color-input-wrap {
+    display: flex; align-items: center; gap: 8px;
+    border: 1.5px solid var(--border-color); border-radius: 8px;
+    padding: 5px 8px; background: #f8f9ff; flex: 1; min-width: 0;
+  }
+  .color-input-wrap input[type="color"] { width: 30px; height: 30px; border: none; padding: 0; cursor: pointer; border-radius: 5px; flex-shrink: 0; }
+  .color-hex { font-family: monospace; font-size: 12px; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
+  .color-copy-btn {
+    background: linear-gradient(135deg, var(--primary), #8e7ff5);
+    color: #fff; border: none; border-radius: 7px; padding: 7px 10px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: all 0.2s ease; white-space: nowrap; font-family: 'Poppins', sans-serif;
+  }
+  .color-swatches { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .swatch { width: 20px; height: 20px; border-radius: 4px; cursor: pointer; border: 2px solid transparent; transition: all 0.15s ease; }
+  .swatch:hover { transform: scale(1.2); border-color: #999; }
+
+  /* ===== FIND & REPLACE ===== */
+  .find-replace-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .find-replace-row label { font-size: 12px; font-weight: 600; color: #555; min-width: 60px; }
+  .find-replace-row input {
+    flex: 1; padding: 6px 8px; border: 1.5px solid var(--border-color);
+    border-radius: 7px; font-size: 12px; outline: none; font-family: 'Poppins', sans-serif;
+    transition: border-color 0.2s ease; min-width: 0;
+  }
+  .find-replace-row input:focus { border-color: var(--primary); }
+  .fr-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+  .fr-btn {
+    border: none; border-radius: 7px; padding: 7px 12px;
+    cursor: pointer; font-weight: 600; font-size: 12px; color: #fff;
+    font-family: 'Poppins', sans-serif; transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .fr-btn.apply { background: linear-gradient(135deg, var(--primary), #8e7ff5); }
+  .fr-btn.clear { background: linear-gradient(135deg, var(--danger), #ff8787); }
+  .fr-count { text-align: right; font-size: 11px; color: #999; margin-top: 3px; }
+
+  /* ===== LOREM ===== */
+  .lorem-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .lorem-row label { font-size: 12px; font-weight: 600; color: #555; }
+  .lorem-row select {
+    padding: 5px 8px; border: 1.5px solid var(--border-color);
+    border-radius: 7px; font-size: 12px; outline: none; font-family: 'Poppins', sans-serif; cursor: pointer;
+  }
+  .lorem-generate-btn {
+    width: 100%; border: none; border-radius: 9px; padding: 9px;
+    cursor: pointer; font-weight: 700; font-size: 13px; color: #fff;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--primary), #8e7ff5);
+    transition: all 0.2s ease; box-shadow: 0 3px 8px rgba(108,92,231,0.25);
+  }
+  .lorem-generate-btn:hover { transform: translateY(-2px); }
+
+  /* ===== KEEP IN MIND ===== */
+  .keep-in-mind-body { padding: 10px 12px; background: #fff; }
+  .keep-in-mind-body ul { padding-left: 0; list-style: none; }
+  .keep-in-mind-body ul li {
+    font-size: 11.5px; color: #555; line-height: 1.6; padding: 5px 0;
+    border-bottom: 1px dashed #eee; display: flex; gap: 6px;
+  }
+  .keep-in-mind-body ul li:last-child { border-bottom: none; }
+  .keep-in-mind-body ul li::before { content: '•'; color: var(--primary); font-weight: 800; font-size: 13px; flex-shrink: 0; }
+
+  /* ===== JS INFO ===== */
+  #jsInfoPanel { font-size: 12px; color: #555; line-height: 1.9; padding: 10px 14px; }
+  #jsInfoPanel div { display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0; }
+  #jsInfoPanel div:last-child { border-bottom: none; }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    color: #fff; padding: 11px 20px; border-radius: 12px;
+    z-index: 9999; font-weight: 600; font-size: 13px;
+    font-family: 'Poppins', sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: none; align-items: center; gap: 8px; pointer-events: none;
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { display: flex; animation: toastIn 0.35s ease forwards; }
+  @keyframes toastIn {
+    from { opacity:0; transform:translateX(-50%) translateY(20px); }
+    to   { opacity:1; transform:translateX(-50%) translateY(0); }
+  }
+
+  .footer-note { text-align:center; margin-top:18px; color:#9aa2b5; font-size:12px; padding: 0 10px; }
+
+  /* ===== MOBILE HAMBURGER MENU ===== */
+  .mobile-top-bar {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mobile-sidebar-btn {
+    border: none; border-radius: 9px; padding: 8px 14px;
+    cursor: pointer; font-weight: 600; font-size: 12px; color: #fff;
+    font-family: 'Poppins', sans-serif; display: flex; align-items: center;
+    gap: 6px; transition: all 0.2s ease; flex: 1; justify-content: center;
+  }
+
+  /* ===== RESPONSIVE BREAKPOINTS ===== */
+
+  /* Large tablets */
+  @media (max-width: 1200px) {
+    .main-layout {
+      grid-template-columns: 220px 1fr 220px;
+    }
+  }
+
+  /* Tablets */
+  @media (max-width: 992px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+    .sidebar-left { grid-column: 1; grid-row: 2; }
+    .center-area  { grid-column: 1; grid-row: 1; }
+    .sidebar-right{ grid-column: 1; grid-row: 3; }
+
+    .sidebar-left,
+    .sidebar-right {
+      display: none;
+    }
+    .sidebar-left.open,
+    .sidebar-right.open {
+      display: block;
+    }
+
+    .mobile-top-bar { display: flex; }
+    .sidebar-toggle { display: flex; }
+
+    textarea.output-area,
+    textarea.editor-area {
+      min-height: 300px;
+      max-height: 300px;
+    }
+  }
+
+  /* Small tablets / large phones */
+  @media (max-width: 768px) {
+    body { padding: 12px 8px; }
+    .tabs { gap: 4px; }
+    .tab-btn { padding: 8px 14px; font-size: 0.82rem; }
+    .main-layout { padding: 12px; gap: 12px; border-radius: 0 12px 12px 12px; }
+    .editor-row { flex-direction: column; }
+    .editor-row .left-panel,
+    .editor-row .right-panel { min-width: 100%; }
+    .btn-group { gap: 5px; }
+    .btn-group button { padding: 7px 10px; font-size: 11.5px; }
+    .bottom-bar { padding: 8px 10px; }
+    .font-ctrl { padding: 2px 6px; }
+    textarea.output-area,
+    textarea.editor-area {
+      min-height: 260px;
+      max-height: 260px;
+    }
+  }
+
+  /* Mobile phones */
+  @media (max-width: 480px) {
+    body { padding: 10px 6px; }
+    .app-header h1 { font-size: 1.3rem; }
+    .app-header p { font-size: 0.75rem; }
+    .tab-btn { padding: 7px 10px; font-size: 0.78rem; gap: 4px; }
+    .main-layout { padding: 10px 8px; gap: 10px; }
+    .btn-group { width: 100%; justify-content: flex-end; }
+    .bottom-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .btn-group button { padding: 7px 9px; font-size: 11px; }
+    .font-size-display { min-width: 32px; font-size: 10.5px; }
+    textarea.output-area,
+    textarea.editor-area { min-height: 220px; max-height: 220px; font-size: 12px; }
+    .stats-bar { gap: 4px; padding: 6px 10px; }
+    .stat-item { padding: 2px 6px; font-size: 10.5px; }
+    .panel-label { padding: 8px 12px; font-size: 0.78rem; }
+    .status-bar { padding: 5px 10px; }
+    .color-copy-btn { padding: 6px 8px; font-size: 11px; }
+  }
+
+  /* Very small phones */
+  @media (max-width: 360px) {
+    .tab-btn span { display: none; }
+    .btn-group button span:not(:first-child) { display: none; }
+    .btn-group button { padding: 7px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🧹 HTML Cleaner Pro</h1>
+  <p>Clean, format aur beautify apna HTML, CSS aur JavaScript code — free &amp; fast!</p>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="html-tab"><span>📄</span> HTML</button>
+    <button class="tab-btn" data-tab="css-tab"><span>🎨</span> CSS</button>
+    <button class="tab-btn" data-tab="js-tab"><span>⚡</span> JS</button>
+  </div>
+
+  <!-- =================== HTML TAB =================== -->
+  <div id="html-tab" class="tab-content active">
+    <div class="main-layout">
+
+      <!-- Mobile Toggle Buttons -->
+      <div class="mobile-top-bar" style="grid-column:1;grid-row:0;">
+        <button class="mobile-sidebar-btn" id="toggleHtmlLeft" style="background:linear-gradient(135deg,var(--primary),#8e7ff5);">
+          ☰ Cleaning Options
+        </button>
+        <button class="mobile-sidebar-btn" id="toggleHtmlRight" style="background:linear-gradient(135deg,var(--secondary),#55efc4);">
+          🛠 Tools
+        </button>
+      </div>
+
+      <!-- LEFT SIDEBAR -->
+      <div class="sidebar-left" id="htmlLeftSidebar">
+        <div class="side-card">
+          <div class="side-card-header">
+            <input type="checkbox" id="selectAllOpts">
+            <span>🧹 Cleaning Options</span>
+          </div>
+          <div class="side-card-body">
+            <label class="clean-option"><input type="checkbox" id="opt_removeTagAttrs"><span class="opt-icon">✂️</span> Remove tag attributes</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeInlineStyles" checked><span class="opt-icon">🖌️</span> Remove inline styles</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeClassId" checked><span class="opt-icon">🏷️</span> Remove classes and IDs</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeAllTags"><span class="opt-icon">🗑️</span> Remove all tags</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeNbsp" checked><span class="opt-icon">⬜</span> Remove successive &amp;nbsp;s</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeEmptyTags" checked><span class="opt-icon">📭</span> Remove empty tags</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeNbspTags" checked><span class="opt-icon">1️⃣</span> Remove tags with one &amp;nbsp;</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeSpan" checked><span class="opt-icon">💬</span> Remove span tags</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeImages"><span class="opt-icon">🖼️</span> Remove images</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeLinks"><span class="opt-icon">🔗</span> Remove links</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeTables"><span class="opt-icon">📊</span> Remove tables</label>
+            <label class="clean-option"><input type="checkbox" id="opt_tableToDiv"><span class="opt-icon">📦</span> Replace table with &lt;div&gt;s</label>
+            <label class="clean-option"><input type="checkbox" id="opt_removeComments" checked><span class="opt-icon">💭</span> Remove comments</label>
+            <label class="clean-option"><input type="checkbox" id="opt_setIndents"><span class="opt-icon">📐</span> Set new lines &amp; indents</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div class="center-area">
+        <div class="editor-row">
+          <div class="left-panel">
+            <div class="panel-label"><span class="dot"></span>✏️ Apna Content Likhein</div>
+            <textarea id="tinyEditor"></textarea>
+            <div class="status-bar">
+              <span id="htmlWordCount" class="badge badge-purple">Words: 0</span>
+              <span style="font-size:10px;color:#ccc;">TinyMCE</span>
+            </div>
+          </div>
+          <div class="right-panel">
+            <div class="panel-label output-label"><span class="dot"></span>✨ Clean Output</div>
+            <textarea id="htmlOutput" class="output-area" readonly placeholder="✨ Clean kiya hua HTML yahan dikhega..."></textarea>
+            <div class="bottom-bar">
+              <span id="outputWordCount" class="badge badge-green">Words: 0</span>
+              <div class="btn-group">
+                <div class="font-ctrl">
+                  <span>A</span>
+                  <button id="fontDecHtml">−</button>
+                  <div class="font-size-display" id="fontSizeHtml">13px</div>
+                  <button id="fontIncHtml">+</button>
+                  <span style="font-size:14px;font-weight:800;">A</span>
+                </div>
+                <div class="btn-sep"></div>
+                <button class="undoBtn" data-type="html">↺</button>
+                <button class="deleteBtn" data-type="html">🗑</button>
+                <button class="copyBtn" data-type="html">📋</button>
+                <button class="cleanBtn" data-type="html">🧹 Clean</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <div class="sidebar-right" id="htmlRightSidebar">
+        <div class="side-card">
+          <div class="side-card-header">🎨 Color Picker</div>
+          <div class="side-card-body">
+            <div class="color-picker-row">
+              <div class="color-input-wrap">
+                <input type="color" id="colorPicker" value="#BBD0E0">
+                <span class="color-hex" id="colorHex">#BBD0E0</span>
+              </div>
+              <button class="color-copy-btn" id="colorCopyBtn">» Copy</button>
+            </div>
+            <div class="color-swatches" id="colorSwatches"></div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header">
+            <input type="checkbox" id="enableFindReplace" checked>
+            🔍 Find &amp; Replace
+          </div>
+          <div class="side-card-body">
+            <div class="find-replace-row"><label>Find:</label><input type="text" id="findInput" placeholder="Search..."></div>
+            <div class="find-replace-row"><label>Replace:</label><input type="text" id="replaceInput" placeholder="Replace with..."></div>
+            <div class="fr-count" id="frCount"></div>
+            <div class="fr-btns">
+              <button class="fr-btn clear" id="frClearBtn">🗑 Clear</button>
+              <button class="fr-btn apply" id="frApplyBtn">✔ Apply</button>
+            </div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header">📝 Lorem Ipsum</div>
+          <div class="side-card-body">
+            <div class="lorem-row"><label>Paragraphs:</label><select id="loremCount"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+            <div class="lorem-row"><label>Populate:</label><select id="loremTarget"><option value="editor">the editor</option><option value="output">the output</option></select></div>
+            <button class="lorem-generate-btn" id="loremGenerateBtn">⚡ Generate</button>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header">💡 Keep in Mind</div>
+          <div class="keep-in-mind-body">
+            <ul>
+              <li>Always keep a backup before publishing!</li>
+              <li>Your code is NOT sent to any server.</li>
+              <li>Use Find & Replace to swap text in output.</li>
+              <li>Lorem Ipsum helps test layouts.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =================== CSS TAB =================== -->
+  <div id="css-tab" class="tab-content">
+    <div class="main-layout">
+
+      <div class="mobile-top-bar" style="grid-column:1;">
+        <button class="mobile-sidebar-btn" id="toggleCssLeft" style="background:linear-gradient(135deg,var(--primary),#8e7ff5);">
+          ☰ CSS Options
+        </button>
+        <button class="mobile-sidebar-btn" id="toggleCssRight" style="background:linear-gradient(135deg,var(--secondary),#55efc4);">
+          🛠 Tools
+        </button>
+      </div>
+
+      <div class="sidebar-left" id="cssLeftSidebar">
+        <div class="side-card">
+          <div class="side-card-header">🧹 CSS Cleaning Options</div>
+          <div class="side-card-body" style="padding:0;">
+            <div class="select-all-row">
+              <span>Quick Select:</span>
+              <button class="select-all-btn" id="cssSelectAll" style="background:linear-gradient(135deg,var(--primary),#8e7ff5);">✅ All</button>
+            </div>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_compress" checked><div class="css-toggle-icon">⚡</div><div class="css-opt-text">Compress<small>Minify CSS</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_removeComments" checked><div class="css-toggle-icon">💭</div><div class="css-opt-text">Remove comments<small>Remove /* ... */</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_fontWeightNumeric" checked><div class="css-toggle-icon">🔢</div><div class="css-opt-text">Font-weight numeric<small>bold→700</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_colorToHex" checked><div class="css-toggle-icon">🎨</div><div class="css-opt-text">Color names to hex<small>red→#ff0000</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_adjustImportant" checked><div class="css-toggle-icon">❗</div><div class="css-opt-text">Adjust !important<small>Remove unnecessary</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_oneSpaceColon" checked><div class="css-toggle-icon">➡️</div><div class="css-opt-text">Space after :<small>color:red → color: red</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_removeLastSemicolon" checked><div class="css-toggle-icon">🔚</div><div class="css-opt-text">Remove last ;<small>saves bytes</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_removeMedia"><div class="css-toggle-icon">📱</div><div class="css-opt-text">Remove @media<small>Remove queries</small></div></label>
+            <label class="css-clean-option" style="padding:8px 10px;"><input type="checkbox" id="css_cleanWhitespace" checked><div class="css-toggle-icon">🧼</div><div class="css-opt-text">Clean whitespace<small>Remove extra spaces</small></div></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-area">
+        <div class="editor-row">
+          <div class="left-panel">
+            <div class="panel-label"><span class="dot"></span>🎨 CSS Code</div>
+            <textarea id="cssEditor" class="editor-area" placeholder="/* CSS yahan likhein... */"></textarea>
+            <div class="status-bar"><span id="cssWordCount" class="badge badge-purple">Words: 0</span></div>
+          </div>
+          <div class="right-panel">
+            <div class="panel-label output-label"><span class="dot"></span>✨ Clean CSS</div>
+            <div class="stats-bar">
+              <div class="stat-item"><span class="stat-label">Original:</span><span class="stat-value purple" id="cssOrigSize">0 B</span></div>
+              <div class="stat-item"><span class="stat-label">Cleaned:</span><span class="stat-value purple" id="cssCleanSize">0 B</span></div>
+              <div class="stat-item"><span class="stat-label">Saved:</span><span class="stat-value green" id="cssSaved">0%</span></div>
+            </div>
+            <textarea id="cssOutput" class="output-area" readonly placeholder="✨ Clean CSS yahan dikhega..."></textarea>
+            <div class="bottom-bar">
+              <span id="cssOutWords" class="badge badge-green">Words: 0</span>
+              <div class="btn-group">
+                <div class="font-ctrl">
+                  <span>A</span><button id="fontDecCss">−</button>
+                  <div class="font-size-display" id="fontSizeCss">13px</div>
+                  <button id="fontIncCss">+</button>
+                  <span style="font-size:14px;font-weight:800;">A</span>
+                </div>
+                <div class="btn-sep"></div>
+                <button class="undoBtn" data-type="css">↺</button>
+                <button class="deleteBtn" data-type="css">🗑</button>
+                <button class="copyBtn" data-type="css">📋</button>
+                <button class="cleanBtn" data-type="css">🧹 Clean</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-right" id="cssRightSidebar">
+        <div class="side-card">
+          <div class="side-card-header">🎨 Color Picker</div>
+          <div class="side-card-body">
+            <div class="color-picker-row">
+              <div class="color-input-wrap">
+                <input type="color" id="colorPickerCss" value="#6C5CE7">
+                <span class="color-hex" id="colorHexCss">#6C5CE7</span>
+              </div>
+              <button class="color-copy-btn" id="colorCopyBtnCss">» Copy</button>
+            </div>
+            <div class="color-swatches" id="colorSwatchesCss"></div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header">🔍 Find &amp; Replace</div>
+          <div class="side-card-body">
+            <div class="find-replace-row"><label>Find:</label><input type="text" id="cssFindInput" placeholder="Search..."></div>
+            <div class="find-replace-row"><label>Replace:</label><input type="text" id="cssReplaceInput" placeholder="Replace with..."></div>
+            <div class="fr-count" id="cssFrCount"></div>
+            <div class="fr-btns">
+              <button class="fr-btn clear" id="cssFrClearBtn">🗑 Clear</button>
+              <button class="fr-btn apply" id="cssFrApplyBtn">✔ Apply</button>
+            </div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header">💡 CSS Tips</div>
+          <div class="keep-in-mind-body">
+            <ul>
+              <li>Compress makes CSS one-line.</li>
+              <li>Color to hex makes CSS consistent.</li>
+              <li>Always test after cleaning!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== JS TAB =================== -->
+  <div id="js-tab" class="tab-content">
+    <div class="main-layout">
+
+      <div class="mobile-top-bar" style="grid-column:1;">
+        <button class="mobile-sidebar-btn" id="toggleJsLeft" style="background:linear-gradient(135deg,#e67e22,#f39c12);">
+          ☰ JS Options
+        </button>
+        <button class="mobile-sidebar-btn" id="toggleJsRight" style="background:linear-gradient(135deg,#e67e22,#f39c12);">
+          📊 Info
+        </button>
+      </div>
+
+      <div class="sidebar-left" id="jsLeftSidebar">
+        <div class="side-card">
+          <div class="side-card-header" style="background:linear-gradient(135deg,#e67e22,#f39c12);">⚡ JS Cleaning Options</div>
+          <div class="side-card-body" style="padding:0;">
+            <div class="select-all-row">
+              <span>Quick Select:</span>
+              <button class="select-all-btn" id="jsSelectAll" style="background:linear-gradient(135deg,#e67e22,#f39c12);">✅ All</button>
+            </div>
+            <label class="js-clean-option"><input type="checkbox" id="js_detectPackers" checked><div class="js-toggle-box">✓</div><div class="js-opt-text">Detect packers/obfuscators<small>Warn if code is packed</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_spaceAfterIf" checked><div class="js-toggle-box">✓</div><div class="js-opt-text">Space after "if"<small>if( → if (</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_xmlSyntax"><div class="js-toggle-box">✓</div><div class="js-opt-text">Support XML-like syntax<small>Handle JSX/XML</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_commaFirst"><div class="js-toggle-box">✓</div><div class="js-opt-text">Comma-first list style<small>Comma before items</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_arrayIndent"><div class="js-toggle-box">✓</div><div class="js-opt-text">Sustain array indentation<small>Keep [] indent</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_breakChained"><div class="js-toggle-box">✓</div><div class="js-opt-text">Break chained methods<small>.method() → new line</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_unescapeChars"><div class="js-toggle-box">✓</div><div class="js-opt-text">Unescape encoded chars<small>\x41 → A</small></div></label>
+            <label class="js-clean-option"><input type="checkbox" id="js_jsLint"><div class="js-toggle-box">✓</div><div class="js-opt-text">Use JSLint formatting<small>== → ===</small></div></label>
+            <div class="js-select-group">
+              <div class="js-select-item"><select id="js_indentSize"><option value="2">Indent 2 spaces</option><option value="4" selected>Indent 4 spaces</option><option value="tab">Indent tabs</option><option value="0">No indent</option></select></div>
+              <div class="js-select-item"><select id="js_maxNewlines"><option value="1">1 newline between tokens</option><option value="2">2 newlines</option><option value="5" selected>5 newlines</option><option value="10">10 newlines</option><option value="0">No newlines</option></select></div>
+              <div class="js-select-item"><select id="js_wrapLines"><option value="0" selected>Do not wrap lines</option><option value="40">Wrap at 40 chars</option><option value="80">Wrap at 80 chars</option><option value="120">Wrap at 120 chars</option></select></div>
+              <div class="js-select-item"><select id="js_braceStyle"><option value="collapse" selected>Braces with control</option><option value="expand">Braces own line</option><option value="end-expand">End braces own line</option><option value="none">No brace changes</option></select></div>
+              <div class="js-select-item"><select id="js_indentLevel"><option value="0">No extra indent</option><option value="1" selected>Add one indent</option><option value="2">Add two indents</option></select></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-area">
+        <div class="editor-row">
+          <div class="left-panel">
+            <div class="panel-label" style="background:linear-gradient(135deg,#e67e22,#f39c12);"><span class="dot"></span>⚡ JavaScript Code</div>
+            <textarea id="jsEditor" class="editor-area" placeholder="// JS yahan likhein..."></textarea>
+            <div class="status-bar"><span id="jsWordCount" class="badge badge-yellow">Words: 0</span></div>
+          </div>
+          <div class="right-panel">
+            <div class="panel-label output-label"><span class="dot"></span>✨ Clean JS</div>
+            <div class="stats-bar">
+              <div class="stat-item"><span class="stat-label">Original:</span><span class="stat-value yellow" id="jsOrigSize">0 B</span></div>
+              <div class="stat-item"><span class="stat-label">Cleaned:</span><span class="stat-value yellow" id="jsCleanSize">0 B</span></div>
+              <div class="stat-item"><span class="stat-label">Saved:</span><span class="stat-value green" id="jsSaved">0%</span></div>
+              <div class="stat-item"><span class="stat-label">Lines:</span><span class="stat-value yellow" id="jsLines">0</span></div>
+            </div>
+            <textarea id="jsOutput" class="output-area" readonly placeholder="✨ Clean JS yahan dikhega..."></textarea>
+            <div class="bottom-bar">
+              <span id="jsOutWords" class="badge badge-yellow">Words: 0</span>
+              <div class="btn-group">
+                <div class="font-ctrl">
+                  <span>A</span><button id="fontDecJs">−</button>
+                  <div class="font-size-display" id="fontSizeJs">13px</div>
+                  <button id="fontIncJs">+</button>
+                  <span style="font-size:14px;font-weight:800;">A</span>
+                </div>
+                <div class="btn-sep"></div>
+                <button class="undoBtn" data-type="js">↺</button>
+                <button class="deleteBtn" data-type="js">🗑</button>
+                <button class="copyBtn" data-type="js">📋</button>
+                <button class="cleanBtn" data-type="js">🧹 Clean</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-right" id="jsRightSidebar">
+        <div class="side-card">
+          <div class="side-card-header" style="background:linear-gradient(135deg,#e67e22,#f39c12);">🔍 Find &amp; Replace</div>
+          <div class="side-card-body">
+            <div class="find-replace-row"><label>Find:</label><input type="text" id="jsFindInput" placeholder="Search..."></div>
+            <div class="find-replace-row"><label>Replace:</label><input type="text" id="jsReplaceInput" placeholder="Replace with..."></div>
+            <div class="fr-count" id="jsFrCount"></div>
+            <div class="fr-btns">
+              <button class="fr-btn clear" id="jsFrClearBtn">🗑 Clear</button>
+              <button class="fr-btn apply" id="jsFrApplyBtn" style="background:linear-gradient(135deg,#e67e22,#f39c12);">✔ Apply</button>
+            </div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header" style="background:linear-gradient(135deg,#e67e22,#f39c12);">📊 JS Info</div>
+          <div id="jsInfoPanel">
+            <div><span>🔢 Functions:</span><span id="jsFnCount">0</span></div>
+            <div><span>🔄 Loops:</span><span id="jsLoopCount">0</span></div>
+            <div><span>📝 Variables:</span><span id="jsVarCount">0</span></div>
+            <div><span>💬 Comments:</span><span id="jsCommentCount">0</span></div>
+            <div><span>⚠️ Packer:</span><span id="jsPackerStatus">No</span></div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="side-card-header" style="background:linear-gradient(135deg,#e67e22,#f39c12);">💡 JS Tips</div>
+          <div class="keep-in-mind-body">
+            <ul>
+              <li>Detect packers warns if code is obfuscated.</li>
+              <li>Break chained methods improves readability.</li>
+              <li>Unescape converts \x41 → A.</li>
+              <li>Always test JS after cleaning!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">Made with ❤️ — Fast, Free &amp; Secure Code Cleaning Tool</div>
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// TOAST
+// ============================================================
+const toast = document.getElementById('toast');
+function showToast(msg, color) {
+  toast.innerHTML = msg;
+  toast.style.background = color || 'linear-gradient(135deg,#2ecc71,#27ae60)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'html-tab' && tinymce.get('tinyEditor')) tinymce.get('tinyEditor').focus();
+  });
+});
+
+// ============================================================
+// MOBILE SIDEBAR TOGGLES
+// ============================================================
+function setupToggle(btnId, sidebarId) {
+  const btn = document.getElementById(btnId);
+  const sidebar = document.getElementById(sidebarId);
+  if (!btn || !sidebar) return;
+  btn.addEventListener('click', () => {
+    const isOpen = sidebar.classList.contains('open');
+    sidebar.classList.toggle('open');
+    btn.style.opacity = isOpen ? '1' : '0.7';
+  });
+}
+setupToggle('toggleHtmlLeft',  'htmlLeftSidebar');
+setupToggle('toggleHtmlRight', 'htmlRightSidebar');
+setupToggle('toggleCssLeft',   'cssLeftSidebar');
+setupToggle('toggleCssRight',  'cssRightSidebar');
+setupToggle('toggleJsLeft',    'jsLeftSidebar');
+setupToggle('toggleJsRight',   'jsRightSidebar');
+
+// ============================================================
+// HISTORY
+// ============================================================
+const historyStack = { html: [], css: [], js: [] };
+function saveState(type) {
+  const ed = tinymce.get('tinyEditor');
+  if (type === 'html') historyStack.html.push({ editor: ed ? ed.getContent() : '', output: document.getElementById('htmlOutput').value });
+  if (type === 'css')  historyStack.css.push({ editor: cssEditor.value, output: cssOutput.value });
+  if (type === 'js')   historyStack.js.push({ editor: jsEditor.value, output: jsOutput.value });
+  if (historyStack[type].length > 20) historyStack[type].shift();
+}
+
+// ============================================================
+// WORD COUNT
+// ============================================================
+function updateWordCount(text, el) {
+  text = text.trim();
+  el.textContent = "Words: " + (text.length ? text.split(/\s+/).length : 0);
+}
+
+// ============================================================
+// FONT SIZE CONTROLS
+// ============================================================
+function makeFontCtrl(outputEl, decBtn, incBtn, displayEl, initSize) {
+  let size = initSize || 13; const MIN = 10, MAX = 30;
+  outputEl.style.fontSize = size + 'px';
+  displayEl.textContent = size + 'px';
+  incBtn.addEventListener('click', () => {
+    if (size < MAX) { size++; outputEl.style.fontSize = size + 'px'; displayEl.textContent = size + 'px'; showToast('🔤 Font: ' + size + 'px', 'linear-gradient(135deg,#6C5CE7,#8e7ff5)'); }
+    else showToast('⚠️ Maximum size!', 'linear-gradient(135deg,#e17055,#d63031)');
+  });
+  decBtn.addEventListener('click', () => {
+    if (size > MIN) { size--; outputEl.style.fontSize = size + 'px'; displayEl.textContent = size + 'px'; showToast('🔤 Font: ' + size + 'px', 'linear-gradient(135deg,#6C5CE7,#8e7ff5)'); }
+    else showToast('⚠️ Minimum size!', 'linear-gradient(135deg,#e17055,#d63031)');
+  });
+}
+makeFontCtrl(document.getElementById('htmlOutput'), document.getElementById('fontDecHtml'), document.getElementById('fontIncHtml'), document.getElementById('fontSizeHtml'), 13);
+makeFontCtrl(document.getElementById('cssOutput'),  document.getElementById('fontDecCss'),  document.getElementById('fontIncCss'),  document.getElementById('fontSizeCss'), 13);
+makeFontCtrl(document.getElementById('jsOutput'),   document.getElementById('fontDecJs'),   document.getElementById('fontIncJs'),   document.getElementById('fontSizeJs'), 13);
+
+// ============================================================
+// SELECT ALL OPTIONS
+// ============================================================
+document.getElementById('selectAllOpts').addEventListener('change', function() {
+  document.querySelectorAll('.clean-option input[type="checkbox"]').forEach(cb => cb.checked = this.checked);
+});
+let cssAllSelected = false;
+document.getElementById('cssSelectAll').addEventListener('click', function() {
+  cssAllSelected = !cssAllSelected;
+  document.querySelectorAll('.css-clean-option input[type="checkbox"]').forEach(cb => cb.checked = cssAllSelected);
+  this.textContent = cssAllSelected ? '❌ None' : '✅ All';
+});
+let jsAllSelected = false;
+document.getElementById('jsSelectAll').addEventListener('click', function() {
+  jsAllSelected = !jsAllSelected;
+  document.querySelectorAll('.js-clean-option input[type="checkbox"]').forEach(cb => cb.checked = jsAllSelected);
+  this.textContent = jsAllSelected ? '❌ None' : '✅ All';
+  showToast(jsAllSelected ? '✅ All JS options on!' : '❌ All JS options off!', 'linear-gradient(135deg,#e67e22,#f39c12)');
+});
+
+// ============================================================
+// COLOR PICKERS
+// ============================================================
+function setupColorPicker(pickerId, hexId, copyBtnId, swatchesId) {
+  const picker = document.getElementById(pickerId);
+  const hex = document.getElementById(hexId);
+  const copyBtn = document.getElementById(copyBtnId);
+  const cont = document.getElementById(swatchesId);
+  const colors = ['#FF6B6B','#FF8E53','#FDCB6E','#6C5CE7','#00B894','#00CEC9','#0984E3','#E84393','#2D3436','#636E72','#B2BEC3','#DFE6E9','#FFFFFF','#000000','#BBD0E0','#A29BFE','#55EFC4','#FD79A8','#FFEAA7','#74B9FF'];
+  colors.forEach(c => {
+    const sw = document.createElement('div');
+    sw.className = 'swatch'; sw.style.background = c; sw.title = c;
+    sw.addEventListener('click', () => { picker.value = c; hex.textContent = c.toUpperCase(); });
+    cont.appendChild(sw);
+  });
+  picker.addEventListener('input', function() { hex.textContent = this.value.toUpperCase(); });
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(hex.textContent).then(() => showToast('🎨 Copied: ' + hex.textContent, 'linear-gradient(135deg,#6C5CE7,#8e7ff5)'));
+  });
+}
+setupColorPicker('colorPicker','colorHex','colorCopyBtn','colorSwatches');
+setupColorPicker('colorPickerCss','colorHexCss','colorCopyBtnCss','colorSwatchesCss');
+
+// ============================================================
+// FIND & REPLACE
+// ============================================================
+function setupFindReplace(findId, replaceId, applyId, clearId, outputEl, countId) {
+  document.getElementById(applyId).addEventListener('click', () => {
+    const findVal = document.getElementById(findId).value;
+    const replaceVal = document.getElementById(replaceId).value;
+    const output = typeof outputEl === 'string' ? document.getElementById(outputEl) : outputEl;
+    if (!findVal) { showToast('⚠️ Find field khali hai!', 'linear-gradient(135deg,#e17055,#d63031)'); return; }
+    if (!output.value.trim()) { showToast('⚠️ Pehle Clean karein!', 'linear-gradient(135deg,#e17055,#d63031)'); return; }
+    const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    const matches = (output.value.match(regex) || []).length;
+    if (matches === 0) { showToast('❌ "' + findVal + '" nahi mila!', 'linear-gradient(135deg,#e17055,#d63031)'); return; }
+    output.value = output.value.replace(regex, replaceVal);
+    document.getElementById(countId).textContent = matches + ' matches replaced ✅';
+    showToast('✅ ' + matches + ' match(es) replaced!');
+  });
+  document.getElementById(clearId).addEventListener('click', () => {
+    document.getElementById(findId).value = '';
+    document.getElementById(replaceId).value = '';
+    document.getElementById(countId).textContent = '';
+    showToast('🗑 Cleared!', 'linear-gradient(135deg,#636e72,#95a5a6)');
+  });
+}
+setupFindReplace('findInput','replaceInput','frApplyBtn','frClearBtn','htmlOutput','frCount');
+setupFindReplace('cssFindInput','cssReplaceInput','cssFrApplyBtn','cssFrClearBtn','cssOutput','cssFrCount');
+setupFindReplace('jsFindInput','jsReplaceInput','jsFrApplyBtn','jsFrClearBtn','jsOutput','jsFrCount');
+
+// ============================================================
+// LOREM IPSUM
+// ============================================================
+const loremParas = [
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+  "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+  "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit consequuntur magni dolores.",
+  "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.",
+  "Nam libero tempore cum soluta nobis eligendi optio cumque nihil impedit quo minus id quod maxime placeat.",
+  "Temporibus autem quibusdam et aut officiis debitis rerum necessitatibus saepe eveniet voluptates.",
+  "Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.",
+  "Et harum quidem rerum facilis est expedita distinctio nam libero tempore cum soluta nobis.",
+  "Itaque earum rerum hic tenetur a sapiente delectus ut aut reiciendis voluptatibus maiores."
+];
+document.getElementById('loremGenerateBtn').addEventListener('click', () => {
+  const count = parseInt(document.getElementById('loremCount').value);
+  const target = document.getElementById('loremTarget').value;
+  let html = '';
+  for (let i = 0; i < count; i++) html += '<p>' + loremParas[i % loremParas.length] + '</p>\n';
+  if (target === 'editor') {
+    const ed = tinymce.get('tinyEditor');
+    if (ed) { ed.setContent(html); updateWordCount(ed.getContent({format:'text'}), document.getElementById('htmlWordCount')); showToast('📝 Lorem Ipsum → Editor!'); }
+  } else {
+    document.getElementById('htmlOutput').value = html;
+    updateWordCount(html, document.getElementById('outputWordCount'));
+    showToast('📝 Lorem Ipsum → Output!');
+  }
+});
+
+// ============================================================
+// TINYMCE
+// ============================================================
+tinymce.init({
+  selector: '#tinyEditor', height: 380,
+  menubar: 'file edit insert view format table tools',
+  plugins: ['advlist autolink lists link image charmap print preview anchor','searchreplace visualblocks code fullscreen','insertdatetime media table paste code help wordcount emoticons'],
+  toolbar: 'undo redo | code removeformat | formats | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | forecolor backcolor emoticons table',
+  branding: false, paste_data_images: true,
+  content_style: "body { font-family: Poppins, sans-serif; font-size: 14px; padding: 8px; }",
+  skin: 'oxide',
+  setup: function(editor) {
+    editor.on('input undo redo keyup', function() {
+      updateWordCount(editor.getContent({format:'text'}), document.getElementById('htmlWordCount'));
+    });
+  }
+});
+
+// ============================================================
+// ELEMENTS
+// ============================================================
+const cssEditor = document.getElementById('cssEditor');
+const cssOutput = document.getElementById('cssOutput');
+const cssWordCount = document.getElementById('cssWordCount');
+const cssOutWords = document.getElementById('cssOutWords');
+const jsEditor = document.getElementById('jsEditor');
+const jsOutput = document.getElementById('jsOutput');
+const jsWordCount = document.getElementById('jsWordCount');
+const jsOutWords = document.getElementById('jsOutWords');
+cssEditor.addEventListener('input', () => updateWordCount(cssEditor.value, cssWordCount));
+jsEditor.addEventListener('input', () => updateWordCount(jsEditor.value, jsWordCount));
+
+function formatSize(bytes) { return bytes < 1024 ? bytes + ' B' : (bytes/1024).toFixed(1) + ' KB'; }
+
+// ============================================================
+// HTML CLEAN
+// ============================================================
+function getOpt(id) { return document.getElementById(id).checked; }
+function cleanHTML(dirty) {
+  if (getOpt('opt_removeComments')) dirty = dirty.replace(/<!--[\s\S]*?-->/g, '');
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(dirty, 'text/html');
+  if (getOpt('opt_removeAllTags')) return doc.body.innerText.trim();
+  if (getOpt('opt_removeImages')) doc.querySelectorAll('img').forEach(el => el.remove());
+  if (getOpt('opt_removeLinks')) doc.querySelectorAll('a').forEach(el => el.replaceWith(...el.childNodes));
+  if (getOpt('opt_removeTables')) doc.querySelectorAll('table').forEach(el => el.remove());
+  if (getOpt('opt_tableToDiv') && !getOpt('opt_removeTables')) {
+    doc.querySelectorAll('table').forEach(t => { const d = doc.createElement('div'); d.innerHTML = t.innerHTML; t.replaceWith(d); });
+  }
+  if (getOpt('opt_removeSpan')) doc.querySelectorAll('span').forEach(el => el.replaceWith(...el.childNodes));
+  doc.querySelectorAll('script, meta, link, font').forEach(el => el.remove());
+  doc.querySelectorAll('*').forEach(el => {
+    if (getOpt('opt_removeInlineStyles')) el.removeAttribute('style');
+    if (getOpt('opt_removeClassId')) { el.removeAttribute('class'); el.removeAttribute('id'); }
+    if (getOpt('opt_removeTagAttrs')) [...el.attributes].forEach(a => el.removeAttribute(a.name));
+  });
+  if (getOpt('opt_removeNbspTags')) {
+    doc.querySelectorAll('p,div,li,td,th').forEach(el => {
+      if (el.innerHTML.trim() === '&nbsp;' || el.textContent.trim() === '\u00A0') el.remove();
+    });
+  }
+  if (getOpt('opt_removeEmptyTags')) {
+    doc.querySelectorAll('p,div,span,li,td,th,h1,h2,h3,h4,h5,h6').forEach(el => {
+      if (!el.textContent.replace(/\u00A0/g,'').trim() && !el.children.length) el.remove();
+    });
+  }
+  let html = doc.body.innerHTML;
+  if (getOpt('opt_removeNbsp')) html = html.replace(/(&nbsp;\s*){2,}/g, ' ');
+  html = html.replace(/[ \t]+/g,' ').trim();
+  return getOpt('opt_setIndents') ? beautifyHTML(html) : html;
+}
+function beautifyHTML(html) {
+  const tab='  '; let result='', indent='';
+  html.split(/>\s*</).forEach(el => {
+    if (el.match(/^\/\w/)) indent = indent.substring(tab.length);
+    result += indent + '<' + el + '>\r\n';
+    if (el.match(/^<?\w[^>]*[^\/]$/) && !el.startsWith('input') && !el.startsWith('br') && !el.startsWith('img')) indent += tab;
+  });
+  return result.substring(1, result.length-3).trim();
+}
+
+// ============================================================
+// CSS CLEAN
+// ============================================================
+const colorNameMap = {
+  'red':'#ff0000','green':'#008000','blue':'#0000ff','white':'#ffffff','black':'#000000',
+  'yellow':'#ffff00','orange':'#ffa500','purple':'#800080','pink':'#ffc0cb','gray':'#808080',
+  'grey':'#808080','brown':'#a52a2a','cyan':'#00ffff','magenta':'#ff00ff','lime':'#00ff00',
+  'navy':'#000080','teal':'#008080','silver':'#c0c0c0','gold':'#ffd700','violet':'#ee82ee'
+};
+function getCssOpt(id) { return document.getElementById(id).checked; }
+function cleanCSS(css) {
+  const origSize = new Blob([css]).size;
+  if (getCssOpt('css_removeComments')) css = css.replace(/\/\*[\s\S]*?\*\//g,'');
+  if (getCssOpt('css_removeMedia')) css = css.replace(/@media[^{]*\{[\s\S]*?\}\s*\}/g,'');
+  if (getCssOpt('css_cleanWhitespace')) { css = css.replace(/\t/g,' '); css = css.replace(/[ ]{2,}/g,' '); css = css.replace(/\n\s*\n/g,'\n'); }
+  if (getCssOpt('css_fontWeightNumeric')) { css = css.replace(/font-weight\s*:\s*bold\b/gi,'font-weight:700'); css = css.replace(/font-weight\s*:\s*normal\b/gi,'font-weight:400'); }
+  if (getCssOpt('css_colorToHex')) { Object.keys(colorNameMap).forEach(n => { css = css.replace(new RegExp('(color\\s*:\\s*)'+n+'\\b','gi'),(m,p)=>p+colorNameMap[n]); }); }
+  if (getCssOpt('css_oneSpaceColon')) css = css.replace(/\s*:\s*/g,': ');
+  if (getCssOpt('css_adjustImportant')) { ['margin','padding','font-size','line-height'].forEach(p => { css = css.replace(new RegExp('('+p+'\\s*:[^;]+?)\\s*!important','gi'),'$1'); }); }
+  if (getCssOpt('css_removeLastSemicolon')) css = css.replace(/;\s*}/g,'}');
+  if (getCssOpt('css_compress')) {
+    css = css.replace(/\s*{\s*/g,'{').replace(/\s*}\s*/g,'}').replace(/\s*;\s*/g,';').replace(/\s*,\s*/g,',').replace(/\n/g,'').replace(/[ ]{2,}/g,' ').trim();
+  } else { css = beautifyCSS(css); }
+  const cleanSize = new Blob([css]).size;
+  const saved = origSize > 0 ? Math.round((1-cleanSize/origSize)*100) : 0;
+  document.getElementById('cssOrigSize').textContent = formatSize(origSize);
+  document.getElementById('cssCleanSize').textContent = formatSize(cleanSize);
+  document.getElementById('cssSaved').textContent = saved + '%';
+  document.getElementById('cssSaved').style.color = saved > 0 ? '#00B894' : '#e17055';
+  return css.trim();
+}
+function beautifyCSS(css) {
+  css = css.replace(/\s*{\s*/g,' {\n  ').replace(/;\s*/g,';\n  ').replace(/\s*}\s*/g,'\n}\n\n').replace(/,\s*/g,',\n');
+  css = css.split('\n').map(l=>l.trim()).filter(l=>l!=='').join('\n');
+  let lines=css.split('\n'),output='',lvl=0;
+  lines.forEach(l=>{ if(l.includes('}')) lvl=Math.max(lvl-1,0); output+='  '.repeat(lvl)+l+'\n'; if(l.includes('{')) lvl++; });
+  return output;
+}
+
+// ============================================================
+// JS CLEAN
+// ============================================================
+function getJsOpt(id) { return document.getElementById(id).checked; }
+function getJsSel(id) { return document.getElementById(id).value; }
+function analyzeJS(js) {
+  const fn = (js.match(/function\s*[\w$]*\s*\(/g)||[]).length;
+  const loop = (js.match(/\b(for|while|do)\s*[\({]/g)||[]).length;
+  const vars = (js.match(/\b(var|let|const)\s+/g)||[]).length;
+  const comments = (js.match(/\/\/.*|\/\*[\s\S]*?\*\//g)||[]).length;
+  const packer = /eval\s*\(|p,a,c,k,e,r|\\x[0-9a-f]{2}|unescape\s*\(/i.test(js);
+  document.getElementById('jsFnCount').textContent = fn;
+  document.getElementById('jsLoopCount').textContent = loop;
+  document.getElementById('jsVarCount').textContent = vars;
+  document.getElementById('jsCommentCount').textContent = comments;
+  document.getElementById('jsPackerStatus').textContent = packer ? '⚠️ YES!' : 'No';
+  document.getElementById('jsPackerStatus').style.color = packer ? '#e74c3c' : '#00B894';
+  return packer;
+}
+function cleanJS(js) {
+  const origSize = new Blob([js]).size;
+  const isPacked = analyzeJS(js);
+  if (getJsOpt('js_detectPackers') && isPacked) showToast('⚠️ Packer detect hua! Code obfuscated ho sakta hai.','linear-gradient(135deg,#e17055,#d63031)');
+  js = js.replace(/\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
+  if (getJsOpt('js_unescapeChars')) { js = js.replace(/\\x([0-9A-Fa-f]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16))); js = js.replace(/\\u([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))); }
+  if (getJsOpt('js_spaceAfterIf')) js = js.replace(/\b(if|for|while|switch|catch)\s*\(/g,'$1 (');
+  if (getJsOpt('js_jsLint')) { js = js.replace(/([^=!<>])={2}([^=])/g,'$1===$2'); js = js.replace(/([^=!<>])!={1}([^=])/g,'$1!==$2'); }
+  js = js.replace(/\n\s*\n/g,'\n').split('\n').map(l=>l.trim()).filter(l=>l!=='').join('\n');
+  if (getJsOpt('js_commaFirst')) js = js.replace(/,\s*/g,'\n, ');
+  if (getJsOpt('js_breakChained')) js = js.replace(/\.([a-zA-Z_$][a-zA-Z0-9_$]*\s*\()/g,'\n.$1');
+  const braceStyle = getJsSel('js_braceStyle');
+  if (braceStyle === 'expand') js = js.replace(/\)\s*\{/g,')\n{');
+  const indentVal = getJsSel('js_indentSize');
+  const indentChar = indentVal === 'tab' ? '\t' : ' '.repeat(parseInt(indentVal)||4);
+  const startLevel = parseInt(getJsSel('js_indentLevel'))||0;
+  let lines=js.split('\n'), output='', level=startLevel;
+  lines.forEach(line => {
+    line = line.trim(); if(!line) return;
+    if (line.match(/^[}\]]/)) level = Math.max(level-1, startLevel);
+    output += indentChar.repeat(level) + line + '\n';
+    if (line.match(/\{[^}]*$/) && !line.match(/\{[^{]*\}/)) level++;
+  });
+  const maxNL = parseInt(getJsSel('js_maxNewlines'))||5;
+  output = output.replace(new RegExp('(\n){'+(maxNL+1)+',}','g'),'\n'.repeat(maxNL));
+  const wrapAt = parseInt(getJsSel('js_wrapLines'))||0;
+  if (wrapAt > 0) {
+    const wrapped = [];
+    output.split('\n').forEach(line => {
+      if (line.length > wrapAt) { let i=0; while(i<line.length){wrapped.push(line.substring(i,i+wrapAt));i+=wrapAt;} }
+      else wrapped.push(line);
+    });
+    output = wrapped.join('\n');
+  }
+  const finalOutput = output.trim();
+  const cleanSize = new Blob([finalOutput]).size;
+  const saved = origSize > 0 ? Math.round((1-cleanSize/origSize)*100) : 0;
+  document.getElementById('jsOrigSize').textContent = formatSize(origSize);
+  document.getElementById('jsCleanSize').textContent = formatSize(cleanSize);
+  document.getElementById('jsSaved').textContent = (saved>0?'+':'')+Math.abs(saved)+'%';
+  document.getElementById('jsSaved').style.color = saved>0?'#00B894':'#e17055';
+  document.getElementById('jsLines').textContent = finalOutput.split('\n').length;
+  return finalOutput;
+}
+
+// ============================================================
+// CLEAN BUTTONS
+// ============================================================
+document.querySelectorAll('.cleanBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.type;
+    saveState(type);
+    if (type === 'html') {
+      const ed = tinymce.get('tinyEditor');
+      const dirty = ed ? ed.getContent() : '';
+      if (!dirty.trim()) { showToast('⚠️ Pehle content likhein!','linear-gradient(135deg,#e17055,#d63031)'); return; }
+      document.getElementById('htmlOutput').value = cleanHTML(dirty);
+      updateWordCount(document.getElementById('htmlOutput').value, document.getElementById('outputWordCount'));
+      showToast('✅ HTML Clean ho gaya!');
+    } else if (type === 'css') {
+      if (!cssEditor.value.trim()) { showToast('⚠️ Pehle CSS likhein!','linear-gradient(135deg,#e17055,#d63031)'); return; }
+      cssOutput.value = cleanCSS(cssEditor.value);
+      updateWordCount(cssOutput.value, cssOutWords);
+      showToast('✅ CSS Clean ho gaya!');
+    } else if (type === 'js') {
+      if (!jsEditor.value.trim()) { showToast('⚠️ Pehle JS likhein!','linear-gradient(135deg,#e17055,#d63031)'); return; }
+      jsOutput.value = cleanJS(jsEditor.value);
+      updateWordCount(jsOutput.value, jsOutWords);
+      showToast('✅ JS Clean ho gaya!','linear-gradient(135deg,#e67e22,#f39c12)');
+    }
+  });
+});
+
+// COPY
+document.querySelectorAll('.copyBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.type;
+    const el = type==='html' ? document.getElementById('htmlOutput') : (type==='css' ? cssOutput : jsOutput);
+    if (!el.value.trim()) { showToast('⚠️ Pehle Clean karein!','linear-gradient(135deg,#e17055,#d63031)'); return; }
+    navigator.clipboard.writeText(el.value).then(()=>showToast('📋 Copied!'));
+  });
+});
+
+// DELETE
+document.querySelectorAll('.deleteBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.type;
+    saveState(type);
+    if (type === 'html') {
+      const ed = tinymce.get('tinyEditor'); if(ed) ed.setContent('');
+      document.getElementById('htmlOutput').value='';
+      updateWordCount('', document.getElementById('htmlWordCount'));
+      updateWordCount('', document.getElementById('outputWordCount'));
+    } else if (type === 'css') {
+      cssEditor.value=''; cssOutput.value='';
+      updateWordCount('',cssWordCount); updateWordCount('',cssOutWords);
+      ['cssOrigSize','cssCleanSize'].forEach(id=>document.getElementById(id).textContent='0 B');
+      document.getElementById('cssSaved').textContent='0%';
+    } else if (type === 'js') {
+      jsEditor.value=''; jsOutput.value='';
+      updateWordCount('',jsWordCount); updateWordCount('',jsOutWords);
+      ['jsOrigSize','jsCleanSize'].forEach(id=>document.getElementById(id).textContent='0 B');
+      ['jsSaved'].forEach(id=>{document.getElementById(id).textContent='0%';});
+      document.getElementById('jsLines').textContent='0';
+      ['jsFnCount','jsLoopCount','jsVarCount','jsCommentCount'].forEach(id=>document.getElementById(id).textContent='0');
+      document.getElementById('jsPackerStatus').textContent='No';
+    }
+    showToast('🗑 Clear ho gaya!','linear-gradient(135deg,#e17055,#d63031)');
+  });
+});
+
+// UNDO
+document.querySelectorAll('.undoBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.type;
+    if (!historyStack[type].length) { showToast('⚠️ Undo ke liye kuch nahi!','linear-gradient(135deg,#e17055,#d63031)'); return; }
+    const last = historyStack[type].pop();
+    if (type === 'html') {
+      const ed = tinymce.get('tinyEditor'); if(ed) ed.setContent(last.editor);
+      document.getElementById('htmlOutput').value=last.output;
+      updateWordCount(ed?ed.getContent({format:'text'}):'', document.getElementById('htmlWordCount'));
+      updateWordCount(last.output, document.getElementById('outputWordCount'));
+    } else if (type === 'css') {
+      cssEditor.value=last.editor; cssOutput.value=last.output;
+      updateWordCount(cssEditor.value,cssWordCount); updateWordCount(cssOutput.value,cssOutWords);
+    } else if (type === 'js') {
+      jsEditor.value=last.editor; jsOutput.value=last.output;
+      updateWordCount(jsEditor.value,jsWordCount); updateWordCount(jsOutput.value,jsOutWords);
+    }
+    showToast('↺ Undo ho gaya!','linear-gradient(135deg,#636e72,#95a5a6)');
+  });
+});
+</script>
+</body>
+</html>
